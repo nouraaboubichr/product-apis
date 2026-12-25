@@ -20,3 +20,6 @@ Tests unitaires :
     # Spring : exécutés par `mvn package` pendant la construction de l'image
 
 Le projet Laravel est créé pendant la construction Docker ; `overlay/` contient le code ajouté.
+<img width="774" height="322" alt="image" src="https://github.com/user-attachments/assets/a284f761-526c-4e95-acf9-ce2b4f82e049" />
+<img width="774" height="399" alt="image" src="https://github.com/user-attachments/assets/b08ccca7-d593-4ce4-aa9e-24cf5783bd85" />
+
