@@ -1,0 +1,35 @@
+x-db: &db
+  mysql: { condition: service_healthy }
+services:
+  mysql:
+    image: mysql:8
+    environment: { MYSQL_ROOT_PASSWORD: secret }
+    volumes: [mysql-data:/var/lib/mysql, ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 5s
+      retries: 30
+  spring-api:
+    build: ./product-api-spring
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/products_spring
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: secret
+    ports: ["8081:8080"]
+    depends_on: *db
+  express-api:
+    build: ./product-api-express
+    environment: { DB_HOST: mysql, DB_USER: root, DB_PASSWORD: secret, DB_NAME: products_express }
+    ports: ["8082:3000"]
+    depends_on: *db
+  laravel-api:
+    build: { context: ./product-api-laravel, target: php }
+    environment: { DB_HOST: mysql, DB_DATABASE: products_laravel, DB_USERNAME: root, DB_PASSWORD: secret }
+    command: sh -c "php artisan migrate --force && php artisan l5-swagger:generate && php-fpm"
+    depends_on: *db
+  laravel-web:
+    build: { context: ./product-api-laravel, target: web }
+    ports: ["8083:80"]
+    depends_on: [laravel-api]
+volumes:
+  mysql-data:
